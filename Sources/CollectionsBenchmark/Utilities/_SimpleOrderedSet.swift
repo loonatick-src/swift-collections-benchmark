@@ -12,15 +12,20 @@
 /// A watered down, inefficient `OrderedSet` implementation, used here to
 /// get rid of the dependency on `swift-collections`, thus allowing that package
 /// to define its own benchmarks.
+@usableFromInline
 struct _SimpleOrderedSet<Element: Hashable> {
+  @usableFromInline
   var _hashTable: Set<_Item>
+  @usableFromInline
   var _elements: [Element]
 
+  @usableFromInline
   init() {
     _hashTable = []
     _elements = []
   }
 
+  @usableFromInline
   init<S: Sequence>(_ elements: S) where S.Element == Element {
     _hashTable = []
     _elements = []
@@ -33,19 +38,25 @@ struct _SimpleOrderedSet<Element: Hashable> {
 extension _SimpleOrderedSet: Sendable where Element: Sendable {}
 
 extension _SimpleOrderedSet {
+  @usableFromInline
   struct _Item: Hashable {
+    @usableFromInline
     var value: Element
+    @usableFromInline
     var index: Int?
 
+    @usableFromInline
     init(_ value: Element, at index: Int? = nil) {
       self.value = value
       self.index = index
     }
 
-    static func ==(left: Self, right: Self) -> Bool {
+    @usableFromInline
+    static func == (left: Self, right: Self) -> Bool {
       left.value == right.value
     }
 
+    @usableFromInline
     func hash(into hasher: inout Hasher) {
       hasher.combine(value)
     }
@@ -55,6 +66,7 @@ extension _SimpleOrderedSet {
 extension _SimpleOrderedSet._Item: Sendable where Element: Sendable {}
 
 extension _SimpleOrderedSet {
+  @usableFromInline
   func _checkInvariants() {
     precondition(_elements.count == _hashTable.count)
     for i in _elements.indices {
@@ -65,26 +77,35 @@ extension _SimpleOrderedSet {
 }
 
 extension _SimpleOrderedSet: ExpressibleByArrayLiteral {
+  @usableFromInline
   init(arrayLiteral elements: Element...) {
     self.init(elements)
   }
 }
 
 extension _SimpleOrderedSet: RandomAccessCollection {
+  @usableFromInline
   typealias Index = Int
+  @usableFromInline
   typealias Indices = Range<Int>
+  @usableFromInline
   typealias SubSequence = Slice<Self>
 
+  @usableFromInline
   var startIndex: Int { _elements.startIndex }
+  @usableFromInline
   var endIndex: Int { _elements.endIndex }
+  @usableFromInline
   subscript(index: Int) -> Element { _elements[index] }
 
+  @usableFromInline
   func _customContainsEquatableElement(
     _ element: Element
   ) -> Bool? {
     _hashTable.contains(_Item(element))
   }
 
+  @usableFromInline
   func _customIndexOfEquatableElement(_ element: Element) -> Index?? {
     guard let index = _hashTable.firstIndex(of: _Item(element)) else {
       return .some(nil)
@@ -93,14 +114,17 @@ extension _SimpleOrderedSet: RandomAccessCollection {
     return .some(item.index)
   }
 
+  @usableFromInline
   func _customLastIndexOfEquatableElement(_ element: Element) -> Index?? {
     _customIndexOfEquatableElement(element)
   }
 }
 
 extension _SimpleOrderedSet {
+  @usableFromInline
   var elements: [Element] { _elements }
 
+  @usableFromInline
   @discardableResult
   mutating func append(_ item: Element) -> (inserted: Bool, index: Int) {
     let (inserted, member) = _hashTable.insert(_Item(item, at: _elements.count))
@@ -111,11 +135,13 @@ extension _SimpleOrderedSet {
     return (true, _elements.count - 1)
   }
 
+  @usableFromInline
   @discardableResult
   mutating func update(with item: Element) -> Element? {
     _update(with: item).old
   }
 
+  @usableFromInline
   @discardableResult
   mutating func _update(with item: Element) -> (old: Element?, index: Index) {
     guard let setIndex = _hashTable.firstIndex(of: _Item(item)) else {
@@ -127,6 +153,7 @@ extension _SimpleOrderedSet {
     return (old.value, old.index!)
   }
 
+  @usableFromInline
   @discardableResult
   mutating func _update(
     with item: Element,
@@ -142,6 +169,7 @@ extension _SimpleOrderedSet {
     return old2
   }
 
+  @usableFromInline
   @discardableResult
   mutating func remove(_ item: Element) -> Element? {
     guard let old = _hashTable.remove(_Item(item)) else { return nil }
@@ -153,6 +181,7 @@ extension _SimpleOrderedSet {
     return old.value
   }
 
+  @usableFromInline
   func subtracting<S: Sequence>(_ other: S) -> Self where S.Element == Element {
     let discards = Set(other)
     var result = Self()
@@ -163,6 +192,7 @@ extension _SimpleOrderedSet {
     return result
   }
 
+  @usableFromInline
   mutating func formUnion<S: Sequence>(_ other: S) where S.Element == Element {
     for item in other {
       append(item)

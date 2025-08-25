@@ -9,17 +9,22 @@
 //
 //===----------------------------------------------------------------------===//
 
+@usableFromInline
 internal struct _TypeBox: Sendable, Hashable {
+  @usableFromInline
   let type: Any.Type
 
+  @usableFromInline
   init(_ type: Any.Type) {
     self.type = type
   }
 
-  static func ==(left: Self, right: Self) -> Bool {
+  @usableFromInline
+  static func == (left: Self, right: Self) -> Bool {
     left.type == right.type
   }
 
+  @usableFromInline
   func hash(into hasher: inout Hasher) {
     hasher.combine(ObjectIdentifier(type))
   }
