@@ -9,7 +9,7 @@
 //
 //===----------------------------------------------------------------------===//
 
-import Foundation // for atexit
+import Foundation  // for atexit
 import Synchronization
 
 let _hasDoneSetup: Atomic<Bool> = .init(false)
@@ -21,6 +21,7 @@ private func _exitHandler() {
   }
 }
 
+@usableFromInline
 internal func _setUpExecutionCheck() {
   let (exchanged, _) = _hasDoneSetup.compareExchange(
     expected: false, desired: true, ordering: .acquiringAndReleasing)
